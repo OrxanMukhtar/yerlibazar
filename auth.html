@@ -2,18 +2,24 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
-  <title>Sahibkar Girişi</title>
+  <title>Giriş – Yerlibazar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body>
-  <h2>Sahibkar girişi</h2>
 
-  <input id="phone" placeholder="+99455xxxxxxx" />
-  <div id="recaptcha"></div>
-  <button id="sendCode">Kod göndər</button>
+<h2>Telefonla giriş</h2>
 
-  <input id="code" placeholder="SMS kod" />
-  <button id="verifyCode">Daxil ol</button>
+<input id="phone" placeholder="+994551112233" />
+<div id="recaptcha" style="margin:12px 0"></div>
+<button id="sendCode">Kod göndər</button>
 
-  <script type="module" src="./auth.js"></script>
+<br><br>
+
+<input id="code" placeholder="SMS kod" />
+<button id="verifyCode">Daxil ol</button>
+
+<p id="status"></p>
+
+<script type="module" src="./auth.js"></script>
 </body>
 </html>

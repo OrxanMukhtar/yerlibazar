@@ -1,43 +1,56 @@
-import { auth, db } from "./firebase.js";
+import { auth } from "./firebase.js";
 import {
-  signInWithPhoneNumber,
   RecaptchaVerifier,
+  signInWithPhoneNumber,
   onAuthStateChanged
-} from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
-window.recaptchaVerifier = new RecaptchaVerifier(
-  "recaptcha",
-  { size: "normal" },
-  auth
-);
+const status = document.getElementById("status");
 
 let confirmationResult;
 
+// ✅ DÜZGÜN recaptcha init (v9+)
+window.recaptchaVerifier = new RecaptchaVerifier(
+  auth,
+  "recaptcha",
+  { size: "normal" }
+);
+
+// KOD GÖNDƏR
 document.getElementById("sendCode").onclick = async () => {
   const phone = document.getElementById("phone").value;
-  confirmationResult = await signInWithPhoneNumber(
-    auth,
-    phone,
-    window.recaptchaVerifier
-  );
-  alert("Kod göndərildi");
+
+  try {
+    confirmationResult = await signInWithPhoneNumber(
+      auth,
+      phone,
+      window.recaptchaVerifier
+    );
+    status.innerText = "Kod göndərildi";
+  } catch (err) {
+    status.innerText = err.message;
+  }
 };
 
+// KOD YOXLAMA
 document.getElementById("verifyCode").onclick = async () => {
   const code = document.getElementById("code").value;
-  await confirmationResult.confirm(code);
+
+  if (!confirmationResult) {
+    alert("Əvvəl kod göndər");
+    return;
+  }
+
+  try {
+    await confirmationResult.confirm(code);
+  } catch {
+    alert("Kod yalnışdır");
+  }
 };
 
-onAuthStateChanged(auth, async (user) => {
-  if (!user) return;
-
-  const ref = doc(db, "users", user.uid);
-  const snap = await getDoc(ref);
-
-  if (snap.exists()) {
+// LOGIN OLUNANDA
+onAuthStateChanged(auth, (user) => {
+  if (user) {
     window.location.href = "dashboard.html";
-  } else {
-    window.location.href = "dashboard.html?new=true";
   }
 });
